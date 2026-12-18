@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Quest for Lalaab 🎁💖</title>
+  <style>
+    :root {
+      --bg-pink: #ffe6f0;
+      --bg-green: #e3f9e5;
+      --card-bg: #ffffff;
+      --primary-pink: #ff6b9d;
+      --dark-pink: #d6336c;
+      --accent-mint: #20c997;
+      --accent-gold: #ffd43b;
+      --border-color: #2b2b2b;
+      --shadow-color: #2b2b2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background-color: var(--bg-pink);
+      background-image: radial-gradient(#ffb3d1 2px, transparent 2px);
+      background-size: 24px 24px;
+      color: var(--border-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    body.reward-theme {
+      background-color: var(--bg-green);
+      background-image: radial-gradient(#a3e4a8 2px, transparent 2px);
+    }
+
+    /* Main Retro Window */
+    .window {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 4px solid var(--border-color);
+      box-shadow: 8px 8px 0px var(--shadow-color);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .title-bar {
+      background: var(--primary-pink);
+      border-bottom: 4px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--border-color);
+      background: #fff;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    /* Screens */
+    .screen {
+      display: none;
+      padding: 32px 24px;
+      text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    .pixel-art {
+      font-size: 64px;
+      margin: 6px auto 16px;
+      display: inline-block;
+      animation: float 2.4s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      color: var(--dark-pink);
+      font-weight: 900;
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      font-weight: bold;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 16px;
+      border: 3px solid var(--border-color);
+      background: #f1f3f5;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-mint);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 16px;
+      font-weight: bold;
+      background: var(--primary-pink);
+      color: white;
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      padding: 13px 24px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      display: inline-block;
+      margin: 6px;
+    }
+
+    .btn:hover {
+      background: var(--dark-pink);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--shadow-color);
+    }
+
+    /* Answer Option Cards */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 18px 0 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 17px;
+      font-weight: bold;
+      background: #fff9fb;
+      color: var(--border-color);
+      border: 3px solid var(--border-color);
+      box-shadow: 4px 4px 0px var(--shadow-color);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      background: #ffeef4;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+    }
+
+    .option-btn.correct {
+      background: var(--accent-mint);
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border-color);
+      background: #fff;
+      color: var(--border-color);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .feedback-msg {
+      min-height: 28px;
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--dark-pink);
+    }
+
+    /* Treasure Chest Reward Link */
+    .chest-link {
+      display: inline-block;
+      text-decoration: none;
+      background: #fff9db;
+      border: 4px solid var(--border-color);
+      box-shadow: 6px 6px 0px var(--shadow-color);
+      padding: 24px 32px;
+      margin: 14px auto 18px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .chest-link:hover {
+      transform: translateY(-5px) scale(1.03);
+      background: #fff3bf;
+    }
+
+    .chest-link:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px var(--shadow-color);
+    }
+
+    .chest-svg {
+      width: 110px;
+      height: 96px;
+      display: block;
+      margin: 0 auto 12px;
+      animation: chestBounce 1.8s ease-in-out infinite;
+    }
+
+    @keyframes chestBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(-2deg); }
+      75% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .chest-cta {
+      display: inline-block;
+      background: var(--accent-gold);
+      color: var(--border-color);
+      border: 3px solid var(--border-color);
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    /* Floating Hearts */
+    .heart-particle {
+      position: fixed;
+      bottom: -20px;
+      font-size: 24px;
+      pointer-events: none;
+      animation: floatUp 3.5s linear forwards;
+      z-index: 5;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-105vh) scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="window" id="main-window">
+    <div class="title-bar">
+      <span>LALAAB_GIFT_QUEST.EXE</span>
+      <div class="window-controls">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: Welcome -->
+    <div id="screen-welcome" class="screen active">
+      <div class="pixel-art">🎁💖</div>
+      <h1>Hi lalaab! Answer everything correctly for the final Gift.</h1>
+      <p>Get all 5 questions right to unlock your surprise! ✨</p>
+      <button class="btn" onclick="startQuiz()">Next ▶</button>
+    </div>
+
+    <!-- SCREEN 2: Quiz -->
+    <div id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <span class="progress-label" id="progress-text">QUESTION 1 OF 5</span>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <h1 id="question-text">Question goes here</h1>
+      <div class="options-grid" id="options-container"></div>
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+
+    <!-- SCREEN 3: Treasure Chest Final Gift -->
+    <div id="screen-reward" class="screen">
+      <div style="font-size: 30px; margin-bottom: 8px;">🎉 💖 🎉</div>
+      <h1>You did it, lalaab!!</h1>
+      <p>You answered every question right! Tap the treasure chest below to open your final gift:</p>
+
+      <a class="chest-link" href="https://duane8090.github.io/travelwithlalab/" target="_blank" rel="noopener noreferrer" aria-label="Open your final gift">
+        <!-- Pixel-Style Treasure Chest SVG -->
+        <svg class="chest-svg" viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sparkles -->
+          <rect x="6" y="4" width="4" height="4" fill="#ff6b9d"/>
+          <rect x="54" y="2" width="4" height="4" fill="#ff6b9d"/>
+          <rect x="30" y="0" width="4" height="4" fill="#ffd43b"/>
+          <!-- Chest Outline -->
+          <rect x="8" y="12" width="48" height="38" fill="#2b2b2b"/>
+          <!-- Chest Lid -->
+          <rect x="12" y="16" width="40" height="12" fill="#d97724"/>
+          <rect x="12" y="16" width="40" height="4" fill="#f59f00"/>
+          <!-- Chest Base -->
+          <rect x="12" y="31" width="40" height="15" fill="#b85d19"/>
+          <!-- Gold Trim Bands -->
+          <rect x="12" y="16" width="5" height="30" fill="#ffd43b"/>
+          <rect x="47" y="16" width="5" height="30" fill="#ffd43b"/>
+          <!-- Center Lock -->
+          <rect x="26" y="24" width="12" height="12" fill="#2b2b2b"/>
+          <rect x="28" y="26" width="8" height="8" fill="#ffd43b"/>
+          <rect x="31" y="28" width="2" height="4" fill="#2b2b2b"/>
+        </svg>
+        <span class="chest-cta">✨ TAP TO OPEN GIFT ✨</span>
+      </a>
+
+      <p style="font-size: 16px; color: #555; margin-bottom: 0;">I love you always, lalaab! ❤️</p>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. When is our Anniversary?",
+        options: [
+          "June 12, 2019",
+          "July 12, 2019",
+          "July 12, 2020",
+          "August 12, 2019"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "2. Where did I ask you to be my girlfriend? In front of Balay ______",
+        options: [
+          "Gumamela",
+          "Kanlaon",
+          "Lampirong",
+          "Apitong"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "3. Who is the dog that went with us overnight on the Miagao beach on our college days?",
+        options: [
+          "Blackie",
+          "Brownie",
+          "Blind",
+          "Bantay"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "4. How many years are we together now?",
+        options: [
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "5. Will you spend the New Year with Plok?",
+        options: [
+          "Yes",
+          "No"
+        ],
+        correctIndex: 0
+      }
+    ];
+
+    let currentStep = 0;
+    let isTransitioning = false;
+
+    function startQuiz() {
+      document.getElementById('screen-welcome').classList.remove('active');
+      document.getElementById('screen-quiz').classList.add('active');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      isTransitioning = false;
+      const item = quizData[currentStep];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById('progress-text').innerText = `QUESTION ${currentStep + 1} OF ${quizData.length}`;
+      document.getElementById('progress-fill').style.width = `${(currentStep / quizData.length) * 100}%`;
+      document.getElementById('question-text').innerText = item.question;
+      document.getElementById('feedback-msg').innerText = "";
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = "";
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => checkAnswer(idx, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+      if (isTransitioning) return;
+
+      const item = quizData[currentStep];
+      const feedback = document.getElementById('feedback-msg');
+      const win = document.getElementById('main-window');
+
+      if (selectedIndex === item.correctIndex) {
+        isTransitioning = true;
+        btnElement.classList.add('correct');
+        feedback.style.color = "#12b886";
+        feedback.innerText = "Correct, lalaab! 💖";
+
+        setTimeout(() => {
+          currentStep++;
+          if (currentStep < quizData.length) {
+            renderQuestion();
+          } else {
+            showReward();
+          }
+        }, 700);
+      } else {
+        btnElement.classList.add('wrong');
+        feedback.style.color = "#d6336c";
+        feedback.innerText = "Oops! Try again, lalaab 🥺";
+
+        win.classList.remove('shake');
+        void win.offsetWidth;
+        win.classList.add('shake');
+
+        setTimeout(() => {
+          btnElement.classList.remove('wrong');
+        }, 550);
+      }
+    }
+
+    function showReward() {
+      document.getElementById('progress-fill').style.width = "100%";
+      document.getElementById('screen-quiz').classList.remove('active');
+      document.getElementById('screen-reward').classList.add('active');
+      document.body.classList.add('reward-theme');
+      launchHearts();
+    }
+
+    function launchHearts() {
+      const hearts = ["💖", "💕", "❤️", "🎁", "✨", "🥰"];
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('div');
+          heart.className = 'heart-particle';
+          heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+          heart.style.left = Math.random() * 95 + 'vw';
+          heart.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 4500);
+        }, i * 110);
+      }
+    }
+  </script>
+</body>
+</html>
